@@ -1,0 +1,6 @@
+# This repo only ever tracks docs (README, fxn_syntax.txt, CODE_OF_CONDUCT).
+# The installer is distributed as a GitHub Release asset, not a tracked file.
+*.exe
+*.vsix
+.DS_Store
+Thumbs.db

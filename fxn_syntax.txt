@@ -1,0 +1,576 @@
+FXN Language Syntax Guide
+=========================
+
+FXN uses `.fxn` files.
+
+The goal is simple, readable syntax with strong typing, optional type
+inference, C-like blocks, and modern features.
+
+Note:
+Some syntax below is already executable in the current interpreter.
+Some syntax is part of the language design and will be implemented as
+the parser/runtime grows.
+
+
+1. Comments
+-----------
+
+// This is a single-line comment.
+
+/*
+   This is a block comment.
+*/
+
+
+2. Printing
+-----------
+
+print("Hello");
+print(123);
+print(true);
+
+let name = "Faaiz";
+print("Hello {name}");
+
+
+3. Variables
+------------
+
+// Type inference.
+let age = 18;
+let name = "Faaiz";
+let ready = true;
+
+// Explicit primitive types.
+int count = 10;
+float pi = 3.14;
+double price = 99.99;
+bool is_open = true;
+string title = "FXN";
+
+// Type annotation with let.
+let score: int = 100;
+let amount: double = 12.50;
+
+
+4. Primitive Types
+------------------
+
+int       // integer number
+float     // floating-point number
+double    // higher precision floating-point number
+bool      // true or false
+string    // text
+void      // no return value
+
+
+5. Strings And Interpolation
+----------------------------
+
+let language = "FXN";
+let version = 1;
+
+print("Language = {language}");
+print("Version = {version}");
+print("Welcome to {language} v{version}");
+
+let text = "hello";
+print(text.length);
+print(text?.length);
+
+
+6. Operators
+------------
+
+let a = 10;
+let b = 3;
+
+print(a + b);
+print(a - b);
+print(a * b);
+print(a / b);
+print(a % b);
+
+print(a == b);
+print(a != b);
+print(a < b);
+print(a <= b);
+print(a > b);
+print(a >= b);
+
+print(true && false);
+print(true || false);
+print(!false);
+
+
+7. If / Else
+------------
+
+let age = 18;
+
+if (age >= 18) {
+    print("Adult");
+} else {
+    print("Minor");
+}
+
+
+8. While Loop
+-------------
+
+let x = 0;
+
+while (x < 5) {
+    print(x);
+    x = x + 1;
+}
+
+
+9. C-Style For Loop
+-------------------
+
+for (int i = 0; i < 5; i++) {
+    print(i);
+}
+
+
+10. Range For Loop
+------------------
+
+// Exclusive end: prints 0 to 4.
+for i in 0..5 {
+    print(i);
+}
+
+// Inclusive end: prints 0 to 5.
+for i in 0..=5 {
+    print(i);
+}
+
+// Descending ranges are valid.
+for i in 5..0 {
+    print(i);
+}
+
+
+11. Arrays
+----------
+
+let nums = [1, 2, 3, 4];
+let names = ["Faaiz", "FXN", "Lang"];
+
+print(nums);
+print(nums.length);
+
+
+12. Iterator / Array For Loop
+-----------------------------
+
+let nums = [1, 2, 3];
+
+for i in nums {
+    print(i);
+}
+
+for item in [10, 20, 30] {
+    print(item);
+}
+
+let names = ["Faaiz", "FXN"];
+
+for name in names {
+    print("Hello {name}");
+}
+
+// Strings are iterable too.
+for ch in "FXN" {
+    print(ch);
+}
+
+
+13. Match
+---------
+
+let value = 2;
+
+match value {
+    1 => print("One"),
+    2 => print("Two"),
+    _ => print("Unknown")
+}
+
+
+14. Null And Optional Style
+---------------------------
+
+let name?: string = null;
+
+print(name);
+
+let text = "hello";
+print(text?.length);
+
+// Planned style:
+if (name == null) {
+    print("No name");
+}
+
+
+15. Functions
+-------------
+
+// Function declaration.
+fn add(a: int, b: int) -> int {
+    return a + b;
+}
+
+// Function call.
+let result = add(10, 20);
+print(result);
+
+// Top-level functions are hoisted, so this also works:
+print(multiply(3, 4));
+
+fn multiply(a: int, b: int) -> int {
+    return a * b;
+}
+
+// Function with no return value.
+fn greet(name: string) -> void {
+    print("Hello {name}");
+}
+
+greet("Faaiz");
+
+// Function with inferred local variables.
+fn area(width: double, height: double) -> double {
+    let result = width * height;
+    return result;
+}
+
+print(area(5.0, 2.0));
+
+
+16. Lambda Expressions
+----------------------
+
+let square = (x) => x * x;
+print(square(5));
+
+let add_one = (x) => {
+    return x + 1;
+};
+
+print(add_one(10));
+
+fn make_counter() {
+    let count = 0;
+
+    return () => {
+        count = count + 1;
+        return count;
+    };
+}
+
+let next = make_counter();
+print(next());
+print(next());
+
+
+17. Classes
+-----------
+
+class Student {
+    let name: string;
+    let age: int;
+
+    fn init(name: string, age: int) {
+        self.name = name;
+        self.age = age;
+    }
+
+    fn show() {
+        print("Name = {self.name}");
+        print("Age = {self.age}");
+    }
+}
+
+let student = Student("Faaiz", 18);
+student.show();
+
+
+18. Class With Methods
+----------------------
+
+class Counter {
+    let value: int;
+
+    fn init() {
+        self.value = 0;
+    }
+
+    fn inc() {
+        self.value = self.value + 1;
+    }
+
+    fn get() -> int {
+        return self.value;
+    }
+}
+
+let counter = Counter();
+counter.inc();
+counter.inc();
+print(counter.get());
+
+
+19. Async Functions
+-------------------
+
+Note: `async`/`await` are cooperative, same-thread deferred execution, not
+true concurrency. Calling an async function without `await` just records
+the call; the body only runs the first time something `await`s it, on the
+same thread, with no event loop or scheduler behind it.
+
+async fn load() {
+    print("Loading...");
+}
+
+async fn fetch_user(id: int) -> string {
+    print("Fetching user {id}");
+    return "Faaiz";
+}
+
+let user = await fetch_user(1);
+print(user);
+
+// Calling an async function without await creates a task.
+let pending_user = fetch_user(2);
+let second_user = await pending_user;
+print(second_user);
+
+
+20. Input
+---------
+
+let name = input("Enter name: ");
+print("Hello {name}");
+
+// input(...) returns string by default.
+
+let age_text = input("Enter age: ");
+let age = int(age_text);
+
+print(age + 1);
+
+// You can cast directly.
+
+let score = int(input("Enter score: "));
+let price = double(input("Enter price: "));
+let ok = bool(input("Continue? "));
+
+print(score);
+print(price);
+print(ok);
+
+// Typed declarations also convert input automatically.
+
+int count = input("Enter count: ");
+double amount = input("Enter amount: ");
+bool ready = input("Ready? ");
+
+print(count);
+print(amount);
+print(ready);
+
+// Primitive casts.
+
+print(int("123"));
+print(float("3.14"));
+print(double("9.81"));
+print(bool("true"));
+print(string(500));
+
+
+21. Imports And Modules
+-----------------------
+
+import math;
+import io;
+import collections.list as list;
+
+from math import sqrt;
+from io import read_line;
+
+let root = sqrt(25);
+print(root);
+
+// User files are resolved relative to the current .fxn file.
+// This loads helper.fxn from the same folder.
+import helper;
+
+print(helper.add(2, 3));
+print(helper.label);
+
+from helper import add as plus, Greeter;
+
+print(plus(4, 5));
+
+let greeter = Greeter("Faaiz");
+print(greeter.greet());
+
+// Dotted imports map to folders:
+// import utils.math;  // loads utils/math.fxn
+
+
+22. Error / Result Style
+------------------------
+
+// The blessed idiom for safe error handling: an optional (`T?`) return
+// type plus `null`/`match`/`if (x == null)` checks. The type checker
+// enforces this statically — assigning `null` into a location that isn't
+// declared `T?` is a compile-time error (see tests/type_errors).
+
+fn divide(a: double, b: double) -> double? {
+    if (b == 0) {
+        return null;
+    }
+
+    return a / b;
+}
+
+let answer = divide(10, 2);
+
+if (answer != null) {
+    print(answer);
+}
+
+
+23. Complete Example
+--------------------
+
+class User {
+    let name: string;
+    let scores: int[];
+
+    fn init(name: string, scores: int[]) {
+        self.name = name;
+        self.scores = scores;
+    }
+
+    fn show() {
+        print("User = {self.name}");
+
+        for score in self.scores {
+            print(score);
+        }
+    }
+}
+
+fn is_adult(age: int) -> bool {
+    return age >= 18;
+}
+
+let user = User("Faaiz", [90, 95, 100]);
+user.show();
+
+let age = 18;
+
+if (is_adult(age)) {
+    print("Adult");
+} else {
+    print("Minor");
+}
+
+match age {
+    18 => print("Exactly eighteen"),
+    _ => print("Other age")
+}
+
+
+24. Current Runnable Features
+-----------------------------
+
+The current interpreter supports:
+
+print(...)
+input(...)
+primitive casts: int(...), float(...), double(...), bool(...), string(...)
+variables with let and primitive type keywords
+typed declarations can convert input strings
+numbers, booleans, strings, null
+string interpolation like "Hello {name}"
+arithmetic and comparison operators
+if / else
+while
+C-style for loops
+range loops: for i in 0..10
+inclusive ranges: for i in 0..=10
+arrays: [1, 2, 3]
+array iteration: for i in nums
+string iteration: for ch in "FXN"
+match
+.length on strings and arrays
+function declarations: fn add(a: int, b: int) -> int { ... }
+function calls: add(1, 2)
+return from functions
+lambda expressions: (x) => x * x
+block lambdas: (x) => { return x + 1; }
+lambda values can be called and passed as arguments
+closures capture and preserve outer variables
+classes and objects
+self fields
+constructors with fn init(...)
+method calls: object.method(...)
+async function declarations: async fn load() { ... }
+async calls create task values
+await task
+stdlib imports: import math; import math as m;
+from imports: from math import sqrt;
+module function calls: math.sqrt(25)
+io.read_line() and from io import read_line
+user file imports: import helper; from helper import add;
+dotted user file imports: import utils.math; loads utils/math.fxn
+static type checking of declared types (int/float/double/bool/string,
+    T?, function parameters and return types, class fields) — a mismatch
+    is a compile-time error, before the program runs
+typed arrays like int[] and string[], with element-type checking
+async/await as cooperative, same-thread deferred execution (see section 19)
+
+Planned / design syntax:
+
+true concurrent async scheduling
+package manifests and external packages
+generics (type parameters on fn/class declarations)
+
+
+25. Commands
+------------
+
+After installing FXN (see the README), `fxn` is on your PATH:
+
+Run a FXN file:
+
+fxn run faaiz.fxn
+
+Build a FXN file into an executable:
+
+fxn build faaiz.fxn
+.\faaiz.exe
+
+// `build` compiles your program into a standalone .exe. It requires a
+// C++ toolchain (g++, or $CXX if set) to be present on whatever machine
+// runs `fxn build`.
+
+Lex a FXN file:
+
+fxn lex faaiz.fxn
+
+Start an interactive REPL:
+
+fxn repl
+
+// Variables, functions, and classes defined on one line stay available on
+// later lines; a mistake on one line is reported without losing state from
+// earlier ones. Multi-line input (an open `{`, `(`, or `[`) is read until
+// balanced before running.
